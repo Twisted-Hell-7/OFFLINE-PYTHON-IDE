@@ -1,0 +1,80 @@
+image: ghcr.io/cirruslabs/android-sdk:36
+
+stages:
+  - build
+  - publish
+  - release
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+    - when: never
+
+variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false -Dorg.gradle.caching=true"
+
+cache:
+  key: "gradle-$CI_COMMIT_REF_SLUG"
+  paths:
+    - .gradle/caches/
+    - .gradle/wrapper/
+
+build_and_test:
+  stage: build
+  script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends python3
+    - java -version
+    - python3 --version
+    - ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:assembleDebug
+    - mkdir -p dist
+    - export APK_NAME="offline-python-ide-debug-${CI_COMMIT_SHORT_SHA}.apk"
+    - cp app/build/outputs/apk/debug/app-debug.apk "dist/${APK_NAME}"
+    - printf 'APK_NAME=%s\n' "$APK_NAME" > build.env
+  artifacts:
+    name: "offline-python-ide-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - dist/*.apk
+    reports:
+      dotenv: build.env
+    expire_in: 30 days
+
+publish_apk:
+  stage: publish
+  needs:
+    - job: build_and_test
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - test -n "$APK_NAME"
+    - PACKAGE_VERSION="0.${CI_PIPELINE_IID}.${CI_JOB_ID}"
+    - PACKAGE_URL="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/offline-python-ide-debug/${PACKAGE_VERSION}/${APK_NAME}"
+    - curl --fail --show-error --header "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file "dist/${APK_NAME}" "$PACKAGE_URL"
+    - printf 'APK_NAME=%s\nPACKAGE_VERSION=%s\n' "$APK_NAME" "$PACKAGE_VERSION" > release.env
+  artifacts:
+    reports:
+      dotenv: release.env
+    expire_in: 1 day
+
+release_apk:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/cli:latest
+  needs:
+    - job: publish_apk
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - echo "Creating GitLab Release for ${APK_NAME}"
+  release:
+    name: "Offline Python IDE CI build ${CI_PIPELINE_IID}"
+    tag_name: "ci-${CI_PIPELINE_IID}"
+    ref: "$CI_COMMIT_SHA"
+    description: "Automated installable debug APK built from commit ${CI_COMMIT_SHA}. For development and testing; this is not a production-signed release."
+    assets:
+      links:
+        - name: "Installable debug APK"
+          url: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/offline-python-ide-debug/${PACKAGE_VERSION}/${APK_NAME}"
+          filepath: "/apk/latest.apk"
+          link_type: package
