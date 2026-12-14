@@ -10,6 +10,7 @@ Write, organize, and run Python 3.11 scripts on your phone or tablet. Your proje
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2.20-7F52FF?logo=kotlin&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
+![Build](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/actions/workflows/android-release.yml/badge.svg)
 
 </div>
 
@@ -78,7 +79,7 @@ Enter a name in the console's stdin box, then tap **Run**.
 
 ### Requirements
 
-- JDK 17 or newer (the CI image uses JDK 21).
+- JDK 17 or newer (the GitHub Actions workflow uses JDK 17).
 - Android SDK Platform 36 and Android build tools 36.0.0.
 - Python 3 on `PATH` for the Chaquopy build. To use a specific executable, set `CHAQUOPY_BUILD_PYTHON`.
 - Internet access for the first Gradle dependency resolution.
@@ -86,8 +87,8 @@ Enter a name in the console's stdin box, then tap **Run**.
 The Gradle wrapper is included. From the repository root:
 
 ```bash
-git clone https://gitlab.com/lenkasunil722/offline-python-ide.git
-cd offline-python-ide
+git clone https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE.git
+cd OFFLINE-PYTHON-IDE
 ./gradlew :app:assembleDebug
 ```
 
@@ -119,18 +120,20 @@ An Android runtime smoke test is also included. It must be run on a connected de
 ./gradlew :app:connectedDebugAndroidTest
 ```
 
-## Automatic APK builds and GitLab Releases
+## Automatic APK builds and GitHub Releases
 
-The repository includes a GitLab CI pipeline in [`.gitlab-ci.yml`](.gitlab-ci.yml):
+The repository includes a GitHub Actions workflow in [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml):
 
-- **Every branch push:** runs unit tests and lint, compiles the Android instrumentation APK, and builds the app's debug APK. The APK is available as a pipeline artifact for 30 days.
-- **Every push to the default branch (`main`):** uploads that APK to the GitLab Generic Package Registry and creates a GitLab Release tagged `ci-<pipeline-number>`. The release includes an **Installable debug APK** asset.
+- **Pull requests:** runs unit tests and lint, compiles the Android instrumentation APK, and builds the app's debug APK. The APK is kept as a workflow artifact for 30 days.
+- **Every push to `main`:** does the same, then attaches the APK to a GitHub Release tagged `build-<run-number>`. These builds are marked as pre-releases.
+- **Every `v*` tag push:** builds the APK and publishes it as the latest, non-pre-release GitHub Release for that tag.
+- **Manual runs:** use the workflow's **Run workflow** button to build and release on demand.
 
-[Download the latest CI APK](https://gitlab.com/lenkasunil722/offline-python-ide/-/releases/permalink/latest/downloads/apk/latest.apk). If the project is private, sign in to GitLab with an account that can access it. The release and package entry are retained until removed by a project owner or package-retention policy; each default-branch push creates another build release.
+Download the newest build from the [Releases page](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/releases/latest). Each default-branch push adds another build release, so remove old ones if you want to keep the list short.
 
-> **Signing note:** these are Gradle debug builds for development and testing, not production- or Play Store-signed releases. No release keystore or signing credentials are configured in this repository. A production release should use a protected signing keystore and CI variables; debug APKs may need a clean install rather than an in-place update if their signing certificate changes.
+> **Signing note:** these are Gradle debug builds for development and testing, not production- or Play Store-signed releases. No release keystore or signing credentials are configured in this repository. A production release should use a protected signing keystore and repository secrets; debug APKs may need a clean install rather than an in-place update if their signing certificate changes.
 
-The pipeline uses GitLab's built-in `CI_JOB_TOKEN` to publish the APK; no personal token is embedded in the repository. It requires an enabled GitLab Runner that can run container images. The release asset is stored in the package registry rather than linked to a short-lived job artifact.
+The workflow authenticates with the repository's built-in `GITHUB_TOKEN`; no personal token is embedded. It needs **Actions enabled** for the repository and the `contents: write` permission, which the workflow declares itself. GitHub-hosted `ubuntu-latest` runners are used, so no self-hosted runner is required.
 
 ## Package compatibility and network use
 
@@ -168,6 +171,6 @@ The Android application code is Kotlin. Chaquopy provides the embedded CPython r
 - **Gradle cannot find Python:** install Python 3 and ensure `python3` is on `PATH`, or set `CHAQUOPY_BUILD_PYTHON` to the executable.
 - **A package will not install:** check that the wheel is universal and tagged `py*-none-any`; native extensions and source builds are not supported.
 - **The APK cannot update an older CI build:** debug signing is for testing and may differ between CI runners. Uninstall the previous build and install the new APK, or configure a persistent production signing key for controlled updates.
-- **A CI job remains pending:** check that the project has an enabled runner capable of running container images.
+- **The release workflow fails to publish:** confirm the repository has Actions enabled and that workflows are allowed to create releases (Settings → Actions → General → Workflow permissions → *Read and write permissions*).
 
-For GitLab's release and package-registry behavior, see [releases from CI/CD](https://docs.gitlab.com/user/project/releases/release_cicd_examples/), [release assets](https://docs.gitlab.com/user/project/releases/release_fields/), and the [Generic Package Registry](https://docs.gitlab.com/user/packages/generic_packages/).
+For GitHub's release behavior, see [Releases](https://docs.github.com/en/repositories/releasing-projects-on-github) and [softprops/action-gh-release](https://github.com/softprops/action-gh-release), which the workflow uses to create them.
