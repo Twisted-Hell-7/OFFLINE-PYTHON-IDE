@@ -141,7 +141,7 @@ The repository includes a GitHub Actions workflow in [`.github/workflows/android
 - **Every `v*` tag push:** builds the APK and publishes it as the latest, non-pre-release GitHub Release for that tag.
 - **Manual runs:** use the workflow's **Run workflow** button to build and release on demand.
 
-Download the newest build from the [Releases page](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/releases/latest). Each default-branch push adds another build release, so remove old ones if you want to keep the list short.
+Download the newest build from the [Releases page](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/releases). Open the latest entry (for example `build-3`) and use the download link at the top of its notes or the APK under **Assets**. Branch builds are marked pre-release, so `/releases/latest` redirects to the list rather than a single release. Each default-branch push adds another build release, so remove old ones if you want to keep the list short.
 
 > **Signing note:** these are Gradle debug builds for development and testing, not production- or Play Store-signed releases. No release keystore or signing credentials are configured in this repository. A production release should use a protected signing keystore and repository secrets; debug APKs may need a clean install rather than an in-place update if their signing certificate changes.
 

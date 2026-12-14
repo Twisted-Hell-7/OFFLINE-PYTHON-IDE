@@ -23,6 +23,8 @@ jobs:
   build:
     name: Build and test
     runs-on: ubuntu-latest
+    outputs:
+      apk_name: ${{ steps.apk.outputs.apk_name }}
     steps:
       - name: Check out sources
         uses: actions/checkout@v6
@@ -55,6 +57,7 @@ jobs:
           :app:assembleDebug
 
       - name: Name the debug APK
+        id: apk
         run: |
           set -euo pipefail
           version="$(sed -n 's/.*versionName *= *"\([^"]*\)".*/\1/p' app/build.gradle.kts)"
@@ -64,6 +67,7 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "dist/${apk_name}"
           echo "APK_NAME=${apk_name}" >> "$GITHUB_ENV"
           echo "VERSION_NAME=${version}" >> "$GITHUB_ENV"
+          echo "apk_name=${apk_name}" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
@@ -109,8 +113,12 @@ jobs:
           fail_on_unmatched_files: true
           files: dist/*.apk
           body: |
+            **[Download ${{ needs.build.outputs.apk_name }}](${{ github.server_url }}/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}/${{ needs.build.outputs.apk_name }})**
+
             Automated debug APK built from commit [${{ github.sha }}](${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}).
 
-            **Install:** download the attached `*-debug.apk` and allow installation from unknown sources on the device.
+            The same file is attached below under **Assets**. If you do not see it, use the download link above.
+
+            **Install:** allow installation from unknown sources on the device, then open the APK.
 
             > **Signing note:** this is a Gradle debug build for development and testing. It is signed with the debug keystore and is not production- or Play Store-signed. Installing it over a build signed with a different debug key may require uninstalling the previous version first.
