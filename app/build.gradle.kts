@@ -47,6 +47,12 @@ chaquopy {
     defaultConfig {
         version = "3.11"
         buildPython(System.getenv("CHAQUOPY_BUILD_PYTHON") ?: "python3")
+        pip {
+            // NumPy cannot be installed at runtime: its native libraries must be
+            // packaged into lib/<abi>/ at build time. Chaquopy's wheel repository
+            // provides Android builds for the ABIs declared above.
+            install("numpy==1.26.2")
+        }
     }
 }
 
