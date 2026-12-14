@@ -59,6 +59,18 @@ Offline Python IDE is a native Android app built with Kotlin, Jetpack Compose, a
 
 - Light and dark themes, Android dynamic colors, and an adjustable editor font size.
 
+## Documentation
+
+The complete manual is in the [project wiki](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki), with sources versioned in [`docs/wiki/`](docs/wiki):
+
+- [Getting Started](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Getting-Started) — install, first project, first run
+- [Editor](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/User-Guide-Editor) · [Projects](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/User-Guide-Projects) · [Running Code](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/User-Guide-Running-Code) · [Packages](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/User-Guide-Packages)
+- [Architecture](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Architecture) · [Editor Engine](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Editor-Engine) · [Python Runtime](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Python-Runtime-Internals) · [Storage](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Storage-and-Data-Layout)
+- [Building](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Building-from-Source) · [Testing](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Testing) · [CI & Releases](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/CI-and-Releases) · [Contributing](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Contributing)
+- [Security](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Security-and-Privacy) · [Troubleshooting & FAQ](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Troubleshooting-and-FAQ) · [Roadmap & Limitations](https://github.com/Twisted-Hell-7/OFFLINE-PYTHON-IDE/wiki/Roadmap-and-Known-Limitations)
+
+Publish changes with `scripts/publish-wiki.sh` (see the script header for the one-time GitHub wiki setup).
+
 ## Get started
 
 1. Open the **Editor** screen. A starter project and `main.py` are created for a new workspace.
